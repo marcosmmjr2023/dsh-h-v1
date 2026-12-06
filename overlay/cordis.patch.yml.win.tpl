@@ -81,10 +81,20 @@
           supportsStore: false
         models:
           # >>> sandbase-models (gerenciado por scripts/dsh-sandbase-setup.sh)
+          - id: deepseek/deepseek-v4.1-flash:free
+            name: deepseek-v4.1-flash:free (deepseek)
+            contextWindow: 1048576
+            maxTokens: 65536
+            input:
+              - text
+              - image
           - id: openai/gpt-5.6-luna
-            name: GPT 5.6 Luna (SandBase)
-            contextWindow: 262144
-            maxTokens: 32768
+            name: gpt-5.6-luna (openai)
+            contextWindow: 1048576
+            maxTokens: 65536
+            input:
+              - text
+              - image
           # <<< sandbase-models
 # 2) Smart Model Router: roteamento automatico entre provedores LLM
 #    (hook agent/request, por-agente via agent/created).
