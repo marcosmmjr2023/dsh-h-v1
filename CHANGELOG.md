@@ -576,3 +576,10 @@ Publicação automática — última sincronização desta máquina.
 - Arquivos alterados (2):
   - cordis.patch.yml.tpl
   - cordis.patch.yml.win.tpl
+
+## [v0.2.132] — 2026-12-06 04:00 (máquina v2202608297065493408)
+Publicação automática — última sincronização desta máquina.
+- Arquivos alterados (3):
+  - cordis.patch.yml.tpl
+  - cordis.patch.yml.win.tpl
+  - settings.yaml.disabled-20261206-034010-1559155
