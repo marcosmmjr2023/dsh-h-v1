@@ -570,3 +570,9 @@ Publicação automática — última sincronização desta máquina.
 Publicação automática — última sincronização desta máquina.
 - Arquivos alterados (1):
   - llm-deepseek/files-v3.json
+
+## [v0.2.131] — 2026-12-06 03:30 (máquina v2202608297065493408)
+Publicação automática — última sincronização desta máquina.
+- Arquivos alterados (2):
+  - cordis.patch.yml.tpl
+  - cordis.patch.yml.win.tpl
