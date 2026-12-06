@@ -7,12 +7,59 @@
 # (tools/sync-push.sh); o sync-pull de cada máquina reaplica.
 # ═══════════════════════════════════════════════════════════════════
 # Patch global do DeepSeek Harness (aplicado a todos os perfis)
-# 1) Ativa o provider opencode-go (pi-ai) usando a chave OPENCODE_API_KEY.
+# 1) Providers pi-ai globais. As chaves NAO ficam neste arquivo: cada rota
+#    aponta para um credential ref (cofre de credenciais ou .env do DSH_HOME).
+#      opencode-go  -> OPENCODE_API_KEY
+#      sailresearch -> SAIL_API_KEY (https://sailresearch.com)
+#    A Sail nao esta no catalogo pi-ai instalado, entao api/baseURL/models sao
+#    declarados a mao; ela fala OpenAI Chat Completions em
+#    https://api.sailresearch.com/v1. Os model ids levam "/" (ex.:
+#    zai-org/GLM-5.3). O GLM-5.3 recusa reasoning_effort "none" com HTTP 400,
+#    entao o nivel "off" do DSH mapeia para "low".
+#    OBS: como este patch global sobrescreve o entry `llm-pi-ai` inteiro, a
+#    pagina Settings -> Models nao consegue gravar mudancas nesse entry (erro
+#    "overridden by a home patch"). Adicione/altere provedores pi-ai AQUI.
 - id: llm-pi-ai
   config:
     providers:
       opencode-go:
         apiKeyEnv: OPENCODE_API_KEY
+      sailresearch:
+        displayName: Sail Research
+        api: openai-completions
+        baseURL: https://api.sailresearch.com/v1
+        apiKeyEnv: SAIL_API_KEY
+        models:
+          - id: zai-org/GLM-5.3
+            name: GLM-5.3 (Sail)
+            contextWindow: 200000
+            maxTokens: 32768
+            reasoningEfforts:
+              off: low
+              low: low
+              medium: medium
+              high: high
+              xhigh: xhigh
+          - id: zai-org/GLM-5.3-Flash
+            name: GLM-5.3 Flash (Sail)
+            contextWindow: 200000
+            maxTokens: 32768
+            reasoningEfforts: false
+          - id: deepseek-ai/DeepSeek-V4.1-Flash-1017
+            name: DeepSeek V4.1 Flash (Sail)
+            contextWindow: 1000000
+            maxTokens: 32768
+            reasoningEfforts: false
+          - id: deepseek-ai/DeepSeek-V4-Flash-0731
+            name: DeepSeek V4 Flash 0731 (Sail)
+            contextWindow: 1000000
+            maxTokens: 32768
+            reasoningEfforts: false
+          - id: google/gemma-4-31B-it
+            name: Gemma 4 31B IT (Sail)
+            contextWindow: 131072
+            maxTokens: 16384
+            reasoningEfforts: false
 # 2) Smart Model Router: roteamento automatico entre provedores LLM
 #    (hook agent/request, por-agente via agent/created).
 - insert:
