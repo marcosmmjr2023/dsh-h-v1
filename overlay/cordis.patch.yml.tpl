@@ -29,6 +29,11 @@
         api: openai-completions
         baseURL: https://api.sailresearch.com/v1
         apiKeyEnv: SAIL_API_KEY
+        # A Sail recusa o parametro "store" (HTTP 400 unsupported_feature) e o
+        # pi-ai o envia por padrao em endpoints OpenAI-like. Desligar aqui e o
+        # que evita o erro "store=false is not supported".
+        compat:
+          supportsStore: false
         models:
           - id: zai-org/GLM-5.3
             name: GLM-5.3 (Sail)
@@ -60,6 +65,27 @@
             contextWindow: 131072
             maxTokens: 16384
             reasoningEfforts: false
+      # SandBase (https://sandbase.ai) — agregador OpenAI-compativel em
+      # https://api.sandbase.ai/v1. Os model ids sao qualificados por vendor
+      # ("openai/gpt-5.6-luna"). O catalogo NAO e fixo: liste com
+      # GET /v1/models?type=llm autenticado. A lista abaixo e gerenciada pelo
+      # scripts/dsh-sandbase-setup.sh (bloco entre os marcadores).
+      # compat.supportsStore=false porque a Sail (mesmo tipo de gateway) recusa
+      # o campo "store"; se a SandBase aceitar, remove-lo nao quebra nada.
+      sandbase:
+        displayName: SandBase
+        api: openai-completions
+        baseURL: https://api.sandbase.ai/v1
+        apiKeyEnv: SANDBASE_API_KEY
+        compat:
+          supportsStore: false
+        models:
+          # >>> sandbase-models (gerenciado por scripts/dsh-sandbase-setup.sh)
+          - id: openai/gpt-5.6-luna
+            name: GPT 5.6 Luna (SandBase)
+            contextWindow: 262144
+            maxTokens: 32768
+          # <<< sandbase-models
 # 2) Smart Model Router: roteamento automatico entre provedores LLM
 #    (hook agent/request, por-agente via agent/created).
 - insert:
@@ -84,11 +110,12 @@
 # 5) Compaction: usa um modelo de CONTEXTO GRANDE para resumir a conversa,
 #    independente do modelo pequeno selecionado na sessao. Assim, ao trocar
 #    para um modelo de 256k com uma sessao de ~300k, a compactacao automatica
-#    ainda cabe (mimo-v2.5 tem 1M de contexto).
+#    ainda cabe (deepseek-flash tem 1M de contexto). O antigo mimo-v2.5 foi
+#    descontinuado pela OpenCode (HTTP 410 ModelDeprecated).
 - id: compaction-basic
   config:
-    summarizationProvider: opencode-go
-    summarizationModel: mimo-v2.5
+    summarizationProvider: deepseek-official
+    summarizationModel: deepseek-flash
     maxTokens: 8192
 # 6) FreeLLMAPI Shortcut: badge acima do seletor de modelo que abre o painel
 #    do FreeLLMAPI (chaves dos provedores gratuitos) numa nova aba.
@@ -158,7 +185,7 @@
 #     selecao antigas da era 0.1.x. O core 0.2.x NAO le mais .agent-presets/:
 #     presets agora sao linhas @deepseek-ai/dsh-agent-preset no patch. Este e o
 #     antigo "smart" = preset standard + compactacao antecipada (60%) resumindo
-#     sempre por um modelo de contexto grande (mimo-v2.5, 1M), independente do
+#     sempre por um modelo de contexto grande (deepseek-flash, 1M), independente do
 #     modelo da conversa.
 - insert:
     - id: preset-smart
@@ -239,8 +266,8 @@
               - id: compaction-basic
                 name: '@deepseek-ai/dsh-compaction-basic'
                 config:
-                  summarizationProvider: opencode-go
-                  summarizationModel: mimo-v2.5
+                  summarizationProvider: deepseek-official
+                  summarizationModel: deepseek-flash
                   maxTokens: 8192
                   thresholdRatio: 0.6
               - id: command-compact
