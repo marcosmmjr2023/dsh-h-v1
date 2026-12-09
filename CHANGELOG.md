@@ -589,3 +589,8 @@ Publicação automática — última sincronização desta máquina.
 - Arquivos alterados (2):
   - cordis.patch.yml.tpl
   - cordis.patch.yml.win.tpl
+
+## [v0.2.134] — 2026-12-09 02:00 (máquina v2202608297065493408)
+Publicação automática — última sincronização desta máquina.
+- Arquivos alterados (1):
+  - llm-deepseek/files-v3.json
